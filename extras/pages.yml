@@ -1,0 +1,45 @@
+# OPSIONAL: pasang situs web gratis di GitHub Pages.
+# Cara pakai: pindahkan file ini ke .github/workflows/pages.yml, lalu di GitHub buka
+# Settings > Pages > Build and deployment > Source: pilih "GitHub Actions".
+# Catatan: GitHub Pages gratis hanya untuk repository PUBLIC. Kalau repository-mu Private, pakai Cloudflare Pages (lihat README).
+name: Situs web
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Ambil pustaka Firebase
+        run: |
+          npm install --no-save firebase@10.14.1
+          mkdir -p www/fb
+          for f in app auth firestore; do
+            src=$(find node_modules/firebase -maxdepth 2 -name "firebase-$f-compat.js" | head -n 1)
+            if [ -n "$src" ]; then cp "$src" www/fb/; fi
+          done
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - id: deployment
+        uses: actions/deploy-pages@v4

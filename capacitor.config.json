@@ -1,0 +1,6 @@
+{
+  "appId": "id.otterium.kasir",
+  "appName": "Otterium Kasir",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
